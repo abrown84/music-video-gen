@@ -1,0 +1,11 @@
+# robots.txt for Music Video Gen
+User-agent: *
+Allow: /
+
+# Disallow API routes and private paths
+Disallow: /api/
+Disallow: /test/
+Disallow: /rendered/
+
+# Sitemap location
+Sitemap: https://musicvideogen.com/sitemap.xml

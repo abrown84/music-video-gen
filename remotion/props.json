@@ -1,0 +1,12 @@
+{
+  "images": [
+    { "url": "http://localhost:8188/view?filename=MusicVideoGen_00009_.png&subfolder=&type=output", "prompt": "sunset 1" },
+    { "url": "http://localhost:8188/view?filename=MusicVideoGen_00007_.png&subfolder=&type=output", "prompt": "sunset 2" },
+    { "url": "http://localhost:8188/view?filename=MusicVideoGen_00006_.png&subfolder=&type=output", "prompt": "image 3" }
+  ],
+  "audioUrl": "",
+  "beats": [],
+  "audioDuration": 6,
+  "transitionDuration": 0.5,
+  "showWaveform": false
+}

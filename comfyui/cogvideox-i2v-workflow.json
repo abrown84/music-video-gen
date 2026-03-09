@@ -1,0 +1,117 @@
+{
+  "_comment": "CogVideoX-5b-I2V Workflow for Music Video Gen - Image to Video conversion",
+  "1": {
+    "class_type": "DownloadAndLoadCogVideoModel",
+    "_meta": { "title": "Load CogVideoX-5b-I2V Model" },
+    "inputs": {
+      "model": "THUDM/CogVideoX-5b-I2V",
+      "precision": "bf16",
+      "fp8_transformer": "disabled",
+      "compile": "disabled",
+      "enable_sequential_cpu_offload": false
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "Load T5 Text Encoder" },
+    "inputs": {
+      "clip_name": "t5xxl_fp8_e4m3fn.safetensors",
+      "type": "sd3"
+    }
+  },
+  "3": {
+    "class_type": "CogVideoTextEncode",
+    "_meta": { "title": "Positive Prompt" },
+    "inputs": {
+      "clip": ["2", 0],
+      "text": "smooth camera motion, cinematic, high quality video",
+      "strength": 1,
+      "force_offload": true
+    }
+  },
+  "4": {
+    "class_type": "CogVideoTextEncode",
+    "_meta": { "title": "Negative Prompt" },
+    "inputs": {
+      "clip": ["2", 0],
+      "text": "low quality, blurry, watermark, text, distorted, glitchy, static",
+      "strength": 1,
+      "force_offload": true
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Load Input Image" },
+    "inputs": {
+      "image": "input.png"
+    }
+  },
+  "6": {
+    "class_type": "ImageScale",
+    "_meta": { "title": "Resize Image to 720x480" },
+    "inputs": {
+      "image": ["5", 0],
+      "upscale_method": "lanczos",
+      "width": 720,
+      "height": 480,
+      "crop": "center"
+    }
+  },
+  "7": {
+    "class_type": "CogVideoImageEncode",
+    "_meta": { "title": "Encode Image for I2V" },
+    "inputs": {
+      "pipeline": ["1", 0],
+      "image": ["6", 0],
+      "enable_vae_tiling": true
+    }
+  },
+  "8": {
+    "class_type": "CogVideoSampler",
+    "_meta": { "title": "Generate Video Frames" },
+    "inputs": {
+      "pipeline": ["1", 0],
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "image_cond_latents": ["7", 0],
+      "height": 480,
+      "width": 720,
+      "num_frames": 25,
+      "steps": 20,
+      "cfg": 6,
+      "seed": 0,
+      "scheduler": "CogVideoXDPMScheduler",
+      "denoise_strength": 1
+    }
+  },
+  "9": {
+    "class_type": "CogVideoDecode",
+    "_meta": { "title": "Decode Video" },
+    "inputs": {
+      "pipeline": ["8", 0],
+      "samples": ["8", 1],
+      "enable_vae_tiling": true,
+      "tile_sample_min_height": 240,
+      "tile_sample_min_width": 360,
+      "tile_overlap_factor_height": 0.2,
+      "tile_overlap_factor_width": 0.2,
+      "auto_tile_size": true
+    }
+  },
+  "10": {
+    "class_type": "VHS_VideoCombine",
+    "_meta": { "title": "Save Video" },
+    "inputs": {
+      "images": ["9", 0],
+      "frame_rate": 8,
+      "loop_count": 0,
+      "filename_prefix": "MusicVideoGen_clip",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "pingpong": false,
+      "save_output": true
+    }
+  }
+}

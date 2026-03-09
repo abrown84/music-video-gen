@@ -1,0 +1,16 @@
+.env
+.env.local
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+.next/
+
+
+nul
+yUI_windows_portable/
+out/
+tsconfig.tsbuildinfo
+favicon-pack.zip
